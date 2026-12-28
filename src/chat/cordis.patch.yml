@@ -1,0 +1,14 @@
+# Keep the local web server's token authentication and model provider intact.
+- id: ui-brand-official
+  disabled: true
+- id: ui-settings-account
+  disabled: true
+- id: ui-account-notifications
+  disabled: true
+- id: client-ui-plugin-recommendations
+  disabled: true
+- id: client-ui-creation-recommendations
+  disabled: true
+- insert:
+    - id: dsh-cosco-brand
+      name: dsh-cosco-brand

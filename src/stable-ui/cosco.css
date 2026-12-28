@@ -1,0 +1,21 @@
+:root{color:#163453;background:#f1f5fa;--primary:#005fae}
+.top{border-color:#d5e2ef}
+.brand-detail strong,.card-head h2,.guide-card h3{color:#005fae}
+.top .brand-detail small.brand-description,#open-practice,.practice-notice{display:none!important}
+.button.primary,button.primary:not(:disabled){background:#005fae;border-color:#005fae;color:white}
+.button.primary:hover:not(:disabled){background:#004985}
+.button.secondary,#nav button.active,.drawing-tabs button.active,#result-tabs button[aria-selected=true]{color:#005fae;border-color:#b2cfea}
+#nav button.active,.drawing-tabs button.active{background:#eaf4ff}
+input:focus,select:focus,textarea:focus{outline-color:#005fae}
+@media(max-width:1300px){.top{flex-wrap:wrap;height:auto;gap:5px;padding:8px 14px}.top-actions{flex-wrap:wrap;gap:5px}.top-actions button{padding-inline:9px}}
+
+:root{--accent:#005fae;--ink:#163453;--muted:#526d88;--line:#d4e1ee}
+body .top{background:#00599e;border-bottom-color:#004780}
+.top .brand-detail strong,.top .brand-detail small,.top .button,.top .brand-icon,.top #project-file-status{color:#fff}
+.top .top-actions .button:not(.ghost){background:#ffffff10;border-color:#ffffff60;color:white}
+.top .top-actions .button:hover{background:#ffffff33;color:white}
+.top .top-actions #save{background:white;color:#00549a}
+.card-head .step-label,.guide-kicker,.guide-card h3{color:#005fae}
+#nav button.active span{background:#005fae;border-color:#005fae}
+
+#page-schematic .sch-part:hover{cursor:pointer}#page-schematic .sch-cap span,.card-head .step-label{color:#005fae}#nav button.active{color:#005fae} .top .settings-menu button{color:#163453} .top .settings-menu small{color:#496783}

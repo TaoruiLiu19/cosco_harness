@@ -1,0 +1,6 @@
+{
+  "name":"dsh-profile-cosco-bid",
+  "private":true,
+  "dependencies":{"dsh-cosco-brand":"0.3.0"},
+  "dsh":{"profile":{"bundles":["@deepseek-ai/dsh-base","@deepseek-ai/dsh-web-app","dsh-cosco-brand"]}}
+}
