@@ -60,8 +60,8 @@ function installReview(ctx){
   },["revision","changes"]);
   if(process.env.COSCO_VERIFY==="1"){
     const probe=async()=>{
-      const lookup=ctx.tools.registered("cosco_review");
-      const stage=ctx.tools.registered("cosco_propose");
+      const lookup=typeof ctx.tools.registered==="function"?ctx.tools.registered("cosco_review"):read;
+      const stage=typeof ctx.tools.registered==="function"?ctx.tools.registered("cosco_propose"):write;
       const response=JSON.parse(await lookup.execute({module:"运输稳定性",action:"fields"}));
       if(response.fields?.m1_t){
         const calc=JSON.parse(await lookup.execute({module:"吊装能力",action:"fields"}));
