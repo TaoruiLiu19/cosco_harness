@@ -80,6 +80,7 @@ sealed partial class Workbench
 
     // DSH reads its own credentials and session store. Only our profile and UI package
     // are provisioned here; never write to profiles/desktop, profiles/web or the ASAR.
+    // Dev runs keep the whole home under build/dev-profile/DSH; set DSH_HOME to override.
     static string PrepareProfile()
     {
 #if VERIFY
@@ -88,7 +89,7 @@ sealed partial class Workbench
         string home=Path.Combine(Desktop.Root,"DSH");
 #else
         string home=Environment.GetEnvironmentVariable("DSH_HOME");
-        if(String.IsNullOrWhiteSpace(home))home=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),".dsh");
+        if(String.IsNullOrWhiteSpace(home))home=Path.Combine(Desktop.Root,"DSH");
 #endif
         string profile=Path.Combine(home,"profiles",Profile);
         string source=Path.Combine(Desktop.Project,"src","chat");
