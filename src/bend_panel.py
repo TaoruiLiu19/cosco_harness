@@ -13,7 +13,7 @@ from PyQt5.QtCore import QSize
 from PyQt5.QtGui import QWindow, QIcon, QPixmap, QPainter
 from PyQt5.QtWidgets import QToolBar, QToolButton
 from PyQt5.QtSvg import QSvgRenderer
-from PyQt5.QtWidgets import QApplication, QScrollArea, QFrame, QPushButton
+from PyQt5.QtWidgets import QApplication, QScrollArea, QFrame, QPushButton, QWidget, QVBoxLayout, QHBoxLayout, QSizePolicy
 from app.panels.bend import BendPanel
 from app.panels.widgets import ClickableImageLabel
 
@@ -43,21 +43,23 @@ class Panel(BendPanel):
         menu=self.menuBar()
         menu.hide()
         file_menu,tools,settings=[a.menu() for a in menu.actions() if a.menu()]
-        strip=QToolBar("弯道通过性工具栏",self)
+        strip=QToolBar("弯道通过性工具栏")
         strip.setMovable(False)
         strip.setFloatable(False)
         strip.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
         strip.setIconSize(QSize(16,16))
-        strip.setFixedHeight(41)
+        strip.setSizePolicy(QSizePolicy.Expanding,QSizePolicy.Fixed)
+        # 注意：QToolBar 自身的 padding 会让 Qt 5 的工具栏布局按更高尺寸算，41px 高时按钮会被压扁。
+        # 边距放到外层容器里控制，工具栏只设置按钮与分隔线样式。
         strip.setStyleSheet("""
-            QToolBar {background:#f5f8fc;border:0;border-bottom:1px solid #cddbe9;padding:4px 14px;spacing:3px}
+            QToolBar {background:transparent;border:0;spacing:3px}
             QToolButton {background:transparent;border:1px solid transparent;border-radius:4px;color:#23425e;
                          font:13px "Microsoft YaHei UI";padding:4px 6px}
             QToolButton:hover,QToolButton:pressed{background:#e3effc;color:#004989;border-color:#bad5ee}
             QToolButton:disabled{color:#8a9baa}
             QToolBar::separator {background:#c8d8e7;width:1px;margin:7px 6px}
         """)
-        self.addToolBar(Qt.TopToolBarArea,strip)
+        self.toolbar_strip=strip
         def graphic(path):
             icon=QIcon()
             for size in (16,24,32,48):
@@ -157,11 +159,10 @@ class Panel(BendPanel):
         self.action_clear_result()
 
     def show_guide(self,*args):
-        if self.cur_result or not hasattr(self,"guide"):return
-        from app.panels.guides import preview
+        # 不显示填写示意图：未验算时保留空白画布。
+        if self.cur_result:return
+        self.guide=None
         self.img_label.set_preview(placeholder="")
-        self.guide=preview(self)
-        self.img_label.setPixmap(self.guide.scaled(self.img_label.contentsRect().size(),Qt.KeepAspectRatio,Qt.SmoothTransformation))
     def action_clear_result(self,*args):
         super().action_clear_result()
         self.show_guide()
@@ -213,27 +214,43 @@ def main():
     native=int(sys.argv[1])
     user32=ctypes.windll.user32
     parent=QWindow.fromWinId(native)
+    panel=Panel()
+    root=QWidget()
+    root.setWindowFlags(Qt.FramelessWindowHint|Qt.Widget)
+    root.setObjectName("BendRoot")
+    root.setStyleSheet("QWidget#BendRoot{background:#eef3f9}")
+    column=QVBoxLayout(root)
+    column.setContentsMargins(0,0,0,0)
+    column.setSpacing(0)
+    shell=QFrame()
+    shell.setObjectName("BendToolbarShell")
+    shell.setFixedHeight(41)
+    shell.setStyleSheet("QFrame#BendToolbarShell{background:#f5f8fc;border:0;border-bottom:1px solid #cddbe9}")
+    row=QHBoxLayout(shell)
+    row.setContentsMargins(10,0,10,0)
+    row.setSpacing(0)
+    row.addWidget(panel.toolbar_strip)
+    column.addWidget(shell)
     area=QScrollArea()
-    area.setWindowFlags(Qt.FramelessWindowHint|Qt.Widget)
     area.setFrameShape(QFrame.NoFrame)
     area.setWidgetResizable(True)
-    panel=Panel()
     area.setWidget(panel)
-    area.winId()
-    area.windowHandle().setParent(parent)
+    column.addWidget(area,1)
+    root.winId()
+    root.windowHandle().setParent(parent)
     def fit():
         rect=wintypes.RECT()
         if not user32.GetClientRect(wintypes.HWND(native),ctypes.byref(rect)):
             app.quit();return
-        scale=area.devicePixelRatioF()
+        scale=root.devicePixelRatioF()
         width,height=round(rect.right/scale),round(rect.bottom/scale)
-        if width and height and (width!=area.width() or height!=area.height()):
-            area.setGeometry(0,0,width,height)
+        if width and height and (width!=root.width() or height!=root.height()):
+            root.setGeometry(0,0,width,height)
             QTimer.singleShot(50,panel.show_guide)
     monitor=QTimer()
     monitor.timeout.connect(fit);monitor.start(120)
     fit()
-    area.show()
+    root.show()
     pipe=Pipe()
     pipe.packet.connect(panel.accept)
     pipe.closed.connect(app.quit)
