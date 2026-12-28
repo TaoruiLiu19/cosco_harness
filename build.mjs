@@ -16,7 +16,7 @@ write(dir+"/client.js",text("src/client.js").replace("// __WORKBENCH__",()=>hois
 const page=mode=>`<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; form-action 'none'">
-<title>中远海运 · 大件运输验算工作台</title></head>
+<title>中远海运大件运输综合验算系统</title></head>
 <body style="background:#edf4fb;margin:0"><div id="app"></div><script>${hoist}</script><script>${code}
 mount(document.querySelector("#app"),"${mode}");</script></body></html>`;
 write("离线预览.html",page("preview"));

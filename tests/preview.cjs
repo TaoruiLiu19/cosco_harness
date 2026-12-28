@@ -18,7 +18,7 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict"),fs=r
     assert.equal(await p.evaluate(()=>typeof cachedBlocks),"undefined");
     assert.deepEqual(await $(".layout form input,.layout form select").evaluateAll(els=>els.filter(e=>e.value).map(e=>e.id)),[]);
   }
-  assert.equal(await $(".task").count(),3);assert.equal(await $("fieldset,#reset").count(),0);
+  assert.equal(await $(".task").count(),5);assert.equal(await $("fieldset,#reset").count(),0);
   assert(!await $(".layout").isVisible());await blank();await shot("Start");
   await p.evaluate(()=>{window.loaded=[];sourceForms.forEach((factory,i)=>sourceForms[i]=()=>{window.loaded.push(i);return factory()})});
   await task(2);await blank();assert(await $(".mode-home").isVisible());await shot("LiftStart");

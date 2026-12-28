@@ -7,7 +7,7 @@ const jobs=bases.flatMap((base,i)=>fs.readdirSync(base,{recursive:true}).filter(
 const python=path.join(cwd,'runtime/venv/Scripts/python.exe');
 function native(kind,payload){
  return new Promise((resolve,reject)=>{
-  const proc=spawn(python,['-I','-B','-X','utf8','src/engineering.py',kind],{cwd,windowsHide:true,env:{...process.env,MPLCONFIGDIR:path.resolve('build/verify/plot-cache')}});
+  const proc=spawn(python,['-I','-B','-X','utf8','src/engineering.py',kind],{cwd,windowsHide:true,env:{...process.env,COSCO_DATA:path.resolve('build/verify/stability-check'),MPLCONFIGDIR:path.resolve('build/verify/plot-cache')}});
   let stdout='',err='';proc.stdout.setEncoding('utf8').on('data',s=>stdout+=s);proc.stderr.setEncoding('utf8').on('data',s=>err+=s);
   proc.on("error",reject);proc.on('close',()=>{try{resolve(JSON.parse(stdout))}catch(e){reject(Error(err.slice(-250)))}});proc.stdin.end(payload);
  });
@@ -15,6 +15,7 @@ function native(kind,payload){
 (async()=>{
  const b=await chromium.launch({channel:"msedge",headless:true}),issues=[];
  try{
+ fs.mkdirSync('build/verify/stability-check',{recursive:true});
  const cases=process.env.QUICK?jobs.filter(({file})=>/例3-1|示例5_|crane-00/.test(file)):jobs;
  const html='<!doctype html><meta charset="utf-8"><body style="margin:0"><div id="app"></div><script>const style='+JSON.stringify(read('src/style.css'))+',logo="data:image/jpeg;base64,'+fs.readFileSync(path.join(cwd,'assets/cosco.jpg')).toString("base64")+'";\n'+['schema','forms','cad-blocks','drawings','workbench'].map(k=>read('src/'+k+'.js')).join('\n')+
  '\nwindow.chrome.webview={postMessage(s){if(s.startsWith("engine:")){const [,id,kind,payload]=s.match(/^engine:(\\d+):(\\w+):([\\s\\S]*)$/);bridge(kind,payload).then(r=>document.querySelector("#app").receive(+id,JSON.stringify(r)))}}};mount(document.querySelector("#app"),"desktop");document.querySelector("#app").selectPage("home");</script>';
@@ -24,6 +25,7 @@ function native(kind,payload){
  p.on("console",m=>{if(m.type()==="error")console.error(m.text().slice(0,220))});
  await p.exposeFunction("bridge",async(kind,payload)=>{
    const data=await native(kind,payload);
+   if(data.error)issues.push(JSON.parse(payload).path+": "+data.error);
    console.log(kind,JSON.parse(payload).path,data.error||data.blob?.length||"ok");
    return data;
  });

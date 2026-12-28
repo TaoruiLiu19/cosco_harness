@@ -9,13 +9,13 @@ using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 
-[assembly: AssemblyTitle("中远海运验算工作台")]
-[assembly: AssemblyProduct("中远海运 · 大件运输验算工作台")]
+[assembly: AssemblyTitle("中远海运大件运输综合验算系统")]
+[assembly: AssemblyProduct("中远海运大件运输综合验算系统")]
 [assembly: AssemblyVersion("0.9.0.0")]
 
 static class Desktop
 {
-    public const string Title = "中远海运 · 大件运输验算工作台";
+    public const string Title = "中远海运大件运输综合验算系统";
 #if PORTABLE
     public static readonly string Project = AppDomain.CurrentDomain.BaseDirectory;
     public static readonly string BrowserFolder = Path.Combine(Project,@"runtime\WebView2");
@@ -91,7 +91,7 @@ sealed partial class Workbench : Form
     readonly System.Windows.Forms.Timer poll=new System.Windows.Forms.Timer {Interval=250};
     readonly Icon brand;
     readonly Icon small;
-    readonly Label loading=new Label{Dock=DockStyle.Fill,Text="正在打开大件运输验算工作台…",TextAlign=ContentAlignment.MiddleCenter,ForeColor=Color.FromArgb(0,78,140)};
+    readonly Label loading=new Label{Dock=DockStyle.Fill,Text="正在打开中远海运大件运输综合验算系统…",TextAlign=ContentAlignment.MiddleCenter,ForeColor=Color.FromArgb(0,78,140)};
     [StructLayout(LayoutKind.Sequential)]
     struct FrameRect { public int Left,Top,Right,Bottom; }
     [DllImport("dwmapi.dll")]

@@ -116,7 +116,7 @@ sealed partial class Workbench
         await core.ExecuteScriptAsync("document.getElementById('app').shadowRoot.querySelectorAll('.task')[1].click()");
         for(int i=0;i<200&&!roadReady;i++)await Task.Delay(100);
         Console.WriteLine("Road info top="+roadTop+" ready="+roadReady+" worker="+(roadWorker==null?"none":roadWorker.HasExited?"exit":"running")+" visible="+(roadHost!=null&&roadHost.Visible)+" child="+(roadHost!=null&&IsWindowChild(roadHost.Handle)));
-        if(!roadReady||!roadHost.Visible||roadHost.Top<70||!IsWindowChild(roadHost.Handle))throw new Exception("Road not hosted");
+        if(!roadReady||!roadHost.Visible||ClientSize.Height-roadHost.Bottom<20||roadHost.Top<70||!IsWindowChild(roadHost.Handle))throw new Exception("Road not hosted");
         await core.ExecuteScriptAsync("(()=>{const h=document.getElementById('app'),fn=h.roadUpdate;h.roadUpdate=p=>{h.checkedBend=p.result?.state;fn(p)}})()");
         SendRoad("{\"model\":"+File.ReadAllText(models[1]).Replace("\r","").Replace("\n","")+",\"run\":true}");
         bool roadOK=false;
@@ -179,6 +179,22 @@ sealed partial class Workbench
             if(!result.Contains(new[]{"稳定性系统","HAILPVS","liftcalc"}[module]))throw new Exception("Source engine failed");
             if(module!=2 && await core.ExecuteScriptAsync("!!document.querySelector('#app').shadowRoot.querySelector('#drawing img')?.getClientRects().length")!="true")throw new Exception("No native image");
             if(module==2 && await core.ExecuteScriptAsync("!!document.querySelector('#app').shadowRoot.querySelector('#evidence tr.chosen')")!="true")throw new Exception("No table lookup");
+        }
+        foreach(string key in new[]{"survey","lashing"}){
+            string root="document.querySelector('#app').shadowRoot";
+            int index=key=="survey"?0:1;
+            await core.ExecuteScriptAsync(root+".querySelectorAll('.extra-task')["+index+"].click()");
+            bool mounted=false;
+            for(int i=0;i<200;i++){
+                string ok=await core.ExecuteScriptAsync("(()=>{const r="+root+@", b=r.querySelector('#extra-"+key+@" .suite-tools');
+                    return !!b && b.offsetHeight===41 && b.querySelectorAll('button.suite-action').length>=4 &&
+                        !r.querySelector('#suiteStatus').hidden && r.querySelector('#statusModule').innerText===r.querySelector('.task[aria-pressed=true]').innerText;
+                    })()");
+                if(ok=="true"){mounted=true;break;}
+                await Task.Delay(100);
+            }
+            if(!mounted||roadHost.Visible)throw new Exception("Toolbar missing or covered: "+key);
+            Console.WriteLine(key+" native bridge and toolbar loaded.");
         }
         await core.ExecuteScriptAsync("document.querySelector('#app').shadowRoot.querySelector('.task').click()");
         await Task.Delay(200);

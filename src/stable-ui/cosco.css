@@ -10,12 +10,19 @@ input:focus,select:focus,textarea:focus{outline-color:#005fae}
 @media(max-width:1300px){.top{flex-wrap:wrap;height:auto;gap:5px;padding:8px 14px}.top-actions{flex-wrap:wrap;gap:5px}.top-actions button{padding-inline:9px}}
 
 :root{--accent:#005fae;--ink:#163453;--muted:#526d88;--line:#d4e1ee}
-body .top{background:#00599e;border-bottom-color:#004780}
-.top .brand-detail strong,.top .brand-detail small,.top .button,.top .brand-icon,.top #project-file-status{color:#fff}
-.top .top-actions .button:not(.ghost){background:#ffffff10;border-color:#ffffff60;color:white}
-.top .top-actions .button:hover{background:#ffffff33;color:white}
-.top .top-actions #save{background:white;color:#00549a}
 .card-head .step-label,.guide-kicker,.guide-card h3{color:#005fae}
 #nav button.active span{background:#005fae;border-color:#005fae}
 
 #page-schematic .sch-part:hover{cursor:pointer}#page-schematic .sch-cap span,.card-head .step-label{color:#005fae}#nav button.active{color:#005fae} .top .settings-menu button{color:#163453} .top .settings-menu small{color:#496783}
+
+/* The suite action row replaces the editor's repeated blue heading. */
+:root{--bar:41px}
+body .top{padding:0;height:var(--bar);background:#f5f8fc;border:0;gap:0;position:relative;z-index:6}
+.top>.brand{display:none}
+.top .top-actions{width:100%;flex-wrap:nowrap;justify-content:flex-start;box-sizing:border-box}
+.top-actions #new-model{margin-left:0}
+.top-actions #new-model:before{display:none}
+.top .top-actions #save:not(:hover){background:none;border-color:transparent;color:#23425e}
+.top .top-actions #save:hover{background:#e3effc;color:#004989;border-color:#bad5ee}
+.top .settings-menu{z-index:20;right:0}
+@media(max-width:730px){.top .top-actions{overflow:auto;scrollbar-width:thin}.top .settings-menu{position:fixed;right:8px;top:39px}}

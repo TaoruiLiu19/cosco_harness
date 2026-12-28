@@ -9,7 +9,7 @@ sealed partial class Workbench
 {
     Panel roadHost;
     Process roadWorker;
-    int roadTop;
+    int roadTop,roadBottom;
     bool roadReady;
     string roadPending;
     bool PanelCommand(string command){
@@ -23,8 +23,10 @@ sealed partial class Workbench
             return true;
         }
         if(command.StartsWith("road:",StringComparison.Ordinal)){
-            int y;
-            if(int.TryParse(command.Substring(5),out y)){
+            int y,bottom;
+            var bounds=command.Substring(5).Split(':');
+            if(bounds.Length==2 && int.TryParse(bounds[0],out y) && int.TryParse(bounds[1],out bottom)){
+                roadBottom=Math.Max(0,Math.Min(bottom,ClientSize.Height));
                 roadTop=Math.Max(0,Math.Min(y,ClientSize.Height));
                 if(roadTop>0 && (roadWorker==null||roadWorker.HasExited))StartRoad();
                 LayoutRoad();
@@ -44,7 +46,7 @@ sealed partial class Workbench
     }
     void LayoutRoad(){
         if(roadHost==null||closing)return;
-        roadHost.Bounds=new System.Drawing.Rectangle(0,roadTop,ClientSize.Width,Math.Max(1,ClientSize.Height-roadTop));
+        roadHost.Bounds=new System.Drawing.Rectangle(0,roadTop,ClientSize.Width,Math.Max(1,ClientSize.Height-roadTop-roadBottom));
         bool visible=roadReady&&roadTop>0&&!onChat&&!covered;
         roadHost.Visible=visible;
         if(visible)roadHost.BringToFront();

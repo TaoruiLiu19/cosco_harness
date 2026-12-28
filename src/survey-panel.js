@@ -4,7 +4,7 @@ window.coscoSurvey = (() => {
   const STYLE = `
 .sv-wrap{flex:1;min-height:0;min-width:0;display:flex;flex-direction:column;background:#f3f6fb;color:#1f2937;font-size:13px;position:relative}
 .sv-wrap button{font:inherit;cursor:pointer}
-.sv-topbar{flex:none;height:58px;display:flex;align-items:center;gap:8px;padding:0 18px;background:linear-gradient(135deg,#1e4ed8,#2f5ee0);color:#fff;box-shadow:0 2px 8px #1e3a8a26}
+.sv-topbar{flex:none;height:58px;display:flex;align-items:center;gap:8px;padding:0 18px;background:linear-gradient(135deg,#005fae,#006cb9);color:#fff;box-shadow:0 2px 8px #1e3a8a26}
 .sv-titlebox{display:flex;flex-direction:column;gap:1px;margin-right:8px;min-width:0}
 .sv-apptitle{font-size:17px;font-weight:600;line-height:1.25;white-space:nowrap}
 .sv-appsub{font-size:11px;color:#d6e4ff;line-height:1.2;white-space:nowrap}
@@ -16,10 +16,10 @@ window.coscoSurvey = (() => {
 .sv-moredrop{position:relative}
 .sv-menu{position:absolute;right:0;top:38px;z-index:40;min-width:248px;background:#fff;color:#1f2937;border:1px solid #dce5f1;border-radius:8px;box-shadow:0 12px 34px #0f2a5c33;padding:6px;display:flex;flex-direction:column}
 .sv-menu button{display:flex;align-items:center;justify-content:space-between;gap:16px;text-align:left;border:none;background:transparent;color:#1f2937;border-radius:6px;padding:8px 10px;font-size:13px;white-space:nowrap}
-.sv-menu button:hover{background:#e4edfb;color:#1e4ed8}
+.sv-menu button:hover{background:#e4edfb;color:#005fae}
 .sv-menu .sv-menu-sep{height:1px;background:#e3e9f2;margin:5px 4px}
 .sv-menu .sv-check::after{content:"";width:14px;height:14px;border:1px solid #9fb4cc;border-radius:3px;display:inline-block;flex:none}
-.sv-menu .sv-check.on::after{background:#1e4ed8;border-color:#1e4ed8;box-shadow:inset 0 0 0 2px #fff}
+.sv-menu .sv-check.on::after{background:#005fae;border-color:#005fae;box-shadow:inset 0 0 0 2px #fff}
 .sv-body{flex:1;min-height:0;display:flex}
 .sv-side{width:232px;flex:none;background:#fff;border-right:1px solid #e3e9f2;padding:8px 10px;display:flex;flex-direction:column;gap:3px;overflow:auto}
 .sv-sectlbl{font-size:11.5px;font-weight:600;letter-spacing:1px;color:#94a3b8;margin-top:4px}
@@ -29,10 +29,10 @@ window.coscoSurvey = (() => {
 .sv-projfile{font-size:11px;color:#6b84c0;margin-top:3px;word-break:break-all}
 .sv-stat{display:flex;align-items:center;justify-content:space-between;border:1px solid #e3e9f2;border-radius:7px;padding:3px 9px;background:#fff;min-height:28px}
 .sv-stat span{color:#64748b;font-size:12.5px}
-.sv-stat b{color:#1e4ed8;font-size:14px;font-variant-numeric:tabular-nums}
+.sv-stat b{color:#005fae;font-size:14px;font-variant-numeric:tabular-nums}
 .sv-nav {width:100%;text-align:left;display:flex;align-items:center;gap:7px;border:none;background:transparent;color:#1f2937;border-radius:7px;padding:5px 9px;font-size:13px;min-height:30px}
-.sv-nav:hover{background:#e4edfb;color:#1e4ed8}
-.sv-nav[aria-pressed=true]{background:#e4edfb;color:#1e4ed8;font-weight:600}
+.sv-nav:hover{background:#e4edfb;color:#005fae}
+.sv-nav[aria-pressed=true]{background:#e4edfb;color:#005fae;font-weight:600}
 .sv-nav[disabled]{color:#b6c2d2;cursor:default;background:transparent}
 .sv-sidefoot{margin-top:auto;color:#94a3b8;font-size:11px;padding-top:2px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sv-content{flex:1;min-width:0;min-height:0;padding:12px;display:flex;flex-direction:column;overflow:hidden}
@@ -42,10 +42,10 @@ window.coscoSurvey = (() => {
 .sv-cardhead{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px;flex:none}
 .sv-cardtitle{font-size:16px;font-weight:700;color:#163453;margin:0}
 .sv-formhint{font-size:12px;color:#7b8ca0;margin-top:3px}
-.sv-btn{border:none;background:#1e4ed8;color:#fff;border-radius:7px;padding:7px 16px;font-weight:500;min-height:33px;white-space:nowrap}
+.sv-btn{border:none;background:#005fae;color:#fff;border-radius:7px;padding:7px 16px;font-weight:500;min-height:33px;white-space:nowrap}
 .sv-btn:hover{background:#16368f}
 .sv-btn:disabled{background:#c7d7f5;color:#f0f4ff;cursor:default}
-.sv-btn.ghost{background:#fff;color:#1e4ed8;border:1px solid #dbe5f6}
+.sv-btn.ghost{background:#fff;color:#005fae;border:1px solid #dbe5f6}
 .sv-btn.ghost:hover{background:#e4edfb}
 .sv-btn.danger{background:#ef4444;color:#fff}
 .sv-btn.danger:hover{background:#dc2626}
@@ -60,10 +60,10 @@ window.coscoSurvey = (() => {
 .sv-wrap input[type=text],.sv-wrap textarea,.sv-wrap select{width:100%;box-sizing:border-box;border:1px solid #d7e0ec;border-radius:6px;background:#fff;color:#1f2937;font:13px/1.55 "Microsoft YaHei UI","Microsoft YaHei",sans-serif;padding:7px 9px;outline:none}
 .sv-wrap input[type=text]{height:36px}
 .sv-wrap textarea{resize:vertical;min-height:58px}
-.sv-wrap input[type=text]:focus,.sv-wrap textarea:focus{border-color:#1e4ed8;box-shadow:0 0 0 2px #1e4ed81a}
+.sv-wrap input[type=text]:focus,.sv-wrap textarea:focus{border-color:#005fae;box-shadow:0 0 0 2px #005fae1a}
 .sv-routebox{width:360px;height:230px;max-width:100%;border:1px dashed #cbd5e1;border-radius:8px;background:#f8fafc;display:flex;align-items:center;justify-content:center;color:#94a3b8;overflow:hidden}
 .sv-routebox img{max-width:100%;max-height:100%;object-fit:contain;display:block}
-.sv-routename{color:#1e4ed8;font-size:12px;text-align:center;word-break:break-all}
+.sv-routename{color:#005fae;font-size:12px;text-align:center;word-break:break-all}
 .sv-obstaclehead{display:flex;align-items:center;gap:8px;flex:none;margin-bottom:12px}
 .sv-obstaclehead .sv-cardtitle{margin-right:auto}
 .sv-tablewrap{flex:1;min-height:0;overflow:auto;border:1px solid #e3e9f2;border-radius:6px;background:#fff}
@@ -321,7 +321,15 @@ window.coscoSurvey = (() => {
       const el = document.createElement("div"); el.className = "sv-toast"; el.textContent = text; toastHost().append(el);
       setTimeout(() => el.remove(), ms);
     }
-    function status(text) { $(".sv-statusbar b").textContent = text; }
+    api.toolbar($(".sv-topbar"));
+    let dirty=false;
+    function status(text){
+      $(".sv-statusbar b").textContent=text;
+      api.status({name:state.snap?$(".sv-projname").textContent:"",file:[dirty?"未保存":"", $(".sv-statususer").textContent, state.current].filter(Boolean).join(" · "),status:text});
+    }
+    wrap.addEventListener("input",e=>{
+      if(e.target.matches("[data-pf]")&&state.snap){dirty=true;status("项目信息已修改")}
+    });
 
     function closeOverlay(el) { el?.remove(); }
     function dialog({ title, bodyHtml, width = 520, footer = [], onClose, className = "" }) {
@@ -355,6 +363,7 @@ window.coscoSurvey = (() => {
 
     // ---- sidebar / render ----
     function applySnapshot(snap) {
+      dirty=false;
       state.snap = snap; state.current = snap.file;
       if (state.view === "project") state.view = "project";
     }
@@ -407,6 +416,7 @@ window.coscoSurvey = (() => {
       wrap.querySelector('[data-act="export"]').disabled = !has;
       wrap.querySelector('[data-act="saveproject"]').disabled = !has;
       renderStats();
+      status(has?"就绪":"请选择或新建项目");
       if (!has) return;
       if (state.view === "project") renderProjectFields();
       else if (KIND_META[state.view]) renderObsTable();

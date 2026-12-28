@@ -266,3 +266,64 @@ button:disabled{opacity:.5;cursor:default}
 .extra-module{flex:1;min-height:0;min-width:0;display:flex;flex-direction:column;overflow:hidden}
 .extra-loading{margin:auto;text-align:center;color:var(--muted);padding:24px}
 .extra-loading p{margin-top:14px}
+
+/* Desktop shell — leave the full center pane to the active editor. */
+#desk>header{height:56px;min-height:56px;flex-wrap:nowrap;padding:0 20px;background:white;border-bottom:1px solid #c8daec}
+#desk>header .brand{width:200px}
+.suiteName{color:#0b3963;font-size:17px;letter-spacing:.5px;line-height:24px;padding-left:17px;margin-left:17px;border-left:1px solid #c8d7e7;white-space:nowrap}
+#desk>header nav{margin-left:clamp(26px,5vw,96px);gap:26px}
+#desk>header nav button{font-size:14px;gap:6px}
+#desk>header nav button[aria-pressed=true]{color:#005cac}
+#desk>header nav button[aria-pressed=true]:after{bottom:0}
+#home .systems{flex:none;box-sizing:border-box;display:flex;justify-content:flex-start;gap:4px;padding:5px 14px;min-height:53px;
+  overflow-x:auto;scrollbar-width:thin;border-bottom:1px solid #d0dfed;background:white}
+.systems .task{flex:none;flex-direction:row;position:relative;height:42px;padding:0 clamp(12px,1.35vw,24px);gap:10px;color:#23425e;
+  border:1px solid transparent;font-weight:600;font-size:14px;letter-spacing:.25px;border-radius:5px}
+.systems .task svg{width:32px;height:31px;stroke-width:2.8}
+.systems .task:hover{background:#f0f6fd;color:#005598}
+.systems .task[aria-pressed=true]{background:#e7f2ff;border-color:#b4d3f0;color:#004f94}
+.systems .task[aria-pressed=true]:before{content:"";position:absolute;left:0;top:9px;bottom:9px;width:3px;border-radius:3px;background:#0061ac}
+#home #choose{background:#f5f8fc;font-size:15px;letter-spacing:.8px;color:#597591;gap:15px}
+#choose:before,#choose:after{content:"";width:42px;height:1px;background:#c1d4e6}
+#home .ribbon>div{gap:2px}
+#home .ribbon>div:not(:has(>button:not([hidden]))){display:none}
+#home .ribbon #doc{order:initial}
+#suiteStatus{flex:none;display:flex;align-items:center;height:26px;gap:12px;background:#f5f8fc;color:#42617c;
+  padding:0 18px;font-size:12px;white-space:nowrap;border-top:1px solid #cddbe9}
+#suiteStatus b{color:#005a9f;display:flex;align-items:center;gap:7px;font-weight:600}
+#suiteStatus svg{width:14px;height:14px}
+#suiteStatus span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+#suiteStatus>span:empty{display:none}
+#statusName{padding-left:12px;border-left:1px solid #cad8e4;line-height:14px;max-width:42%}
+#statusSave{color:#63788d}
+#statusText{margin-left:auto;flex:none;max-width:40%;display:block}
+#statusText:before{content:"";display:inline-block;background:#6786a3;width:7px;height:7px;border-radius:50%;margin-right:7px;vertical-align:1px}
+#suiteStatus.done #statusText:before{background:#128366}
+#suiteStatus.attention #statusText{color:#98500c}
+#suiteStatus.attention #statusText:before{background:#d3791c}
+#home .sv-titlebox,#home .sv-statusbar,#home .ls-ribbon .ls-sep{display:none}
+#home .sv-moredrop{position:relative}
+#home .sv-menu{top:34px}
+#home .sv-wrap,#home .ls-wrap{color:#163453;background:#f1f5fa}
+#home :is(.sv-card,.sv-subcard,.ls-left,.ls-right,.ls-group){border-radius:5px;box-shadow:none}
+#home :is(.sv-wrap,.ls-wrap) :is(input[type=text],select,textarea){border-radius:3px}
+#home .ls-ribbon{overflow-x:auto;scrollbar-width:thin}
+#home .ls-ribbon .ls-spacer{flex:0}
+@media(max-width:1100px){
+  #desk>header{padding-inline:12px}#desk>header .brand{width:165px}
+  .suiteName{font-size:15px;margin-left:12px;padding-left:12px}
+  #desk>header nav{gap:14px;margin-left:22px}
+  #home .systems{padding-inline:7px;gap:2px}
+  .systems .task{padding-inline:10px;gap:7px;font-size:13px}
+  .systems .task svg{width:28px}
+}
+@media(max-width:890px){.suiteName{display:none}#desk>header nav{order:0;width:auto;height:100%}}
+@media(max-width:600px){#desk>header .brand{width:108px}#desk>header nav{gap:8px;margin-left:8px}#desk>header nav svg,#help svg{display:none}#desk>header nav button,#help{font-size:12px}#suiteStatus{padding:0 7px;gap:6px}}
+#home .sv-side{border-radius:0;box-shadow:none}
+#home .sv-nav{justify-content:flex-start;border-radius:4px}
+#home .sv-nav:disabled{color:#70839a}
+#home .sv-empty{border-radius:5px;color:#526d88}
+#home .sv-sidefoot{color:#5c7894}
+#home .sv-tool.sv-more>svg{stroke-width:3}
+#home .sv-moredrop .sv-more:after{content:"";border:4px solid transparent;border-top-color:currentColor;margin-top:5px}
+#home #statusText{line-height:20px}
