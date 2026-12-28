@@ -1,0 +1,16 @@
+build/
+dist/
+*.tmp
+runtime/
+交付/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+*.model
+*.stab_model
+*.lift_model
+*.log
+.venv/
+node_modules/
+离线预览.html

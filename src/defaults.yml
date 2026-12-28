@@ -1,0 +1,11 @@
+# Company profile only. Voice and experimental bundles are intentionally absent.
+- id: agent-default-model
+  name: "@deepseek-ai/dsh-agent-default-model"
+  config:
+    provider: deepseek-official
+    model: deepseek-flash
+    reasoningEffort: high
+- id: client-ui-plugin-recommendations
+  disabled: true
+- id: client-ui-creation-recommendations
+  disabled: true

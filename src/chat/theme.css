@@ -1,0 +1,23 @@
+:root[data-cosco-chat] body {
+  --dsw-alias-brand-primary:#005ca6!important;
+  --dsw-alias-bg-base:#fff!important;
+  --dsw-alias-bg-layer-1:#f6f9fd!important;
+  --dsw-alias-label-primary:#152e4a!important;
+  --dsw-alias-label-secondary:#63758b!important;
+  --dsw-specific-sidebar-fill:#f3f6fa!important;
+  --dsw-specific-sidebar-glass-fill:#f3f6fa!important;
+  --dsw-alias-brand-text:#005ca6!important;
+  --dsw-alias-button-primary-fill:#005ca6!important;
+  --dsw-alias-button-primary-hover:#00477e!important;
+  --dsw-alias-button-elevated-stroke:#c3d8ee!important;
+  --dsw-alias-interactive-bg-hover:#e6f0fb!important;
+  --dsw-alias-border-l1:#dae3ed!important;
+  --dsw-alias-appearance-selected-fill:#e3f0ff!important;
+  --dsw-alias-appearance-selected-border:#005ca6!important;
+  --brand:#005ca6!important;--accent:#005ca6!important;--ink:#152e4a!important;
+  --dsw-static-deepseek-500:#005ca6!important;
+}
+
+[class*="_headline"]:has([data-cosco-mark]) [class*="_titleGroup"]{font-size:0;line-height:1.3;color:var(--dsw-alias-brand-primary)}
+[class*="_headline"]:has([data-cosco-mark]) [class*="_titleGroup"]>span{display:none}
+[class*="_headline"]:has([data-cosco-mark]) [class*="_titleGroup"]::before{content:"中远海运 AI 助手";font-size:25px;font-weight:650;letter-spacing:1px}
