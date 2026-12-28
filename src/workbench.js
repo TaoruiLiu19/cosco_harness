@@ -50,6 +50,8 @@ function mount(host, mode = "plugin") {
     play:"M6 3l14 9-14 9z",pause:"M8 4v16m8-16v16",
     hook:"M12 2v7M8 9h8l-2 5h-4zM12 14v2a3 3 0 1 0 3 3",
     pen:"M4 16 17 3l4 4L8 20l-5 1zM14 6l4 4",
+    saveas:"M4 3h13l4 4v4M3 3v18h7M8 3v6h8V3M13 18l6-6 3 3-6 6-4 1z",
+    more:"M4 12h1m6 0h1m6 0h1",
     sliders:"M3 6h5m4 0h9M3 17h10m4 0h4M8 4h4v4H8zm5 11h4v4h-4z",
     expand:"M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6",
     collapse:"M9 3v6H3m12-6v6h6m0 6h-6v6m-6 0v-6H3"
@@ -65,10 +67,77 @@ function mount(host, mode = "plugin") {
   let current=-1,page="home",zoom=1,pan=[0,0],playId,drag;
   let customActive=false,extraCurrent=-2;
   const state=()=>states[current], mod=()=>modules[current];
-  root.innerHTML=`<style>${style}</style>
+  // Style the original controls, keeping their keyboard shortcuts, events and dialogs.
+  const toolStyle=`
+    [role=group].suite-tools{box-sizing:border-box;display:flex;flex:none;align-items:center;height:41px;min-height:41px;
+      padding:0 14px;gap:3px;background:#f5f8fc;color:#193958;border:0;border-bottom:1px solid #cddbe9;
+      box-shadow:none;flex-wrap:nowrap;font:13px/1.3 "Microsoft YaHei UI","Microsoft YaHei",sans-serif}
+    [role=group].suite-tools button.suite-action{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;
+      padding:0 9px;height:29px;min-height:29px;gap:6px;flex:none;background:none;color:#23425e;border:1px solid transparent;
+      font:inherit;font-weight:500;white-space:nowrap;border-radius:4px;box-shadow:none;cursor:pointer;position:relative}
+    .suite-tools button.suite-action>svg{display:block;width:16px;height:16px;color:#0064ad;flex:none;pointer-events:none}
+    [role=group].suite-tools button.suite-action:not(:disabled):hover{color:#004989;background:#e3effc;border-color:#bad5ee}
+    [role=group].suite-tools button.suite-action:disabled{opacity:.43;cursor:default}
+    .suite-tools button.suite-action[hidden]{display:none!important}
+    [role=group].suite-tools .suite-action.divide{margin-left:12px}
+    .suite-action.divide:before{content:"";position:absolute;left:-9px;height:16px;width:1px;background:#c8d8e7}
+    @media(max-width:1080px){[role=group].suite-tools{padding-inline:7px;gap:1px}[role=group].suite-tools button.suite-action{padding-inline:6px;gap:4px}}
+  `;
+  function styleTools(bar,commands){
+    bar.classList.add("suite-tools");
+    bar.setAttribute("role","group");
+    bar.setAttribute("aria-label","当前模块工具栏");
+    for(const [key,symbol,title,divide] of commands){
+      const b=bar.querySelector("#"+key+',button[data-act="'+key+'"]');
+      if(!b)continue;
+      const original=b.textContent.trim();
+      if(!b.title)b.title=original;
+      b.classList.add("suite-action");
+      if(divide)b.classList.add("divide");
+      b.textContent=title||original;
+      b.insertAdjacentHTML("afterbegin",icon(symbol));
+    }
+  }
+  const fileTools=[["new","add","新建"],["open","open","打开"],["save","save","保存"],["saveas","saveas","另存为"]];
+  const moduleInfo=new Map();
+  function statusBar(){
+    const key=customActive?extraModules[extraCurrent].key:current;
+    const s=customActive?null:state(), info=moduleInfo.get(key)||{};
+    const moduleName=customActive?extraModules[extraCurrent].name:moduleNames[current];
+    const name=info.name||s?.name||"";
+    $("#statusModule").textContent=moduleName||"验算工作台";
+    $("#statusName").textContent=moduleName?(name||(key==="survey"?"未打开项目":"未命名工程")):"";
+    $("#statusSave").textContent=info.file||s?.fileStatus||"";
+    const ready=s?.result&&!s.result.error;
+    const verdict=ready&&typeof s.result.state==="string"?s.result.state:"";
+    const label=info.status||(s?.running?"正在验算…":ready?(verdict?"已验算 · "+verdict:"已验算"):s?.stale?"参数已修改，请重新验算":
+      s?.result?.error?"验算未完成":key===2&&s?.lifting?.mode==="home"?"请选择吊装方式":
+      !moduleName?"就绪":customActive?"加载中…":"未验算");
+    $("#statusText").textContent=label;
+    $("#suiteStatus").classList.toggle("attention",/重新验算|未完成|失败|不合格|未通过|不通过|不满足|待核/.test(label));
+    $("#suiteStatus").classList.toggle("done",info.done===true||["通过","满足","合格"].includes(verdict));
+    for(const el of all("#suiteStatus span"))el.title=el.textContent;
+  }
+  function updateInfo(key,info){
+    moduleInfo.set(key,info);
+    if(customActive?key===extraModules[extraCurrent].key:key===current)statusBar();
+  }
+  function applyStableTools(doc){
+    const sheet=doc.createElement("style");sheet.textContent=toolStyle;doc.head.append(sheet);
+    const bar=doc.querySelector(".top-actions");
+    for(const id of ["save-as","save","open-model","new-model"])bar.prepend(doc.getElementById(id));
+    styleTools(bar,[["new-model","add","新建"],["open-model","open","打开"],["save","save","保存"],
+      ["save-as","saveas","另存为"],["import-plan","file","导入方案",true],["ask-ai","spark"],
+      ["open-manual","book","使用手册",true],["settings","sliders"]]);
+    const file=doc.querySelector("#project-file-status");
+    const sync=()=>updateInfo(0,{file:file.textContent});
+    new MutationObserver(sync).observe(file,{childList:true,subtree:true,characterData:true});
+    sync();
+  }
+  root.innerHTML=`<style>${style}\n${toolStyle}</style>
     <button id="entry">${icon("grid")}公司验算工作台</button>
-    <dialog id="desk" autofocus aria-label="大件运输验算工作台">
-      <header><img class="brand" alt="${company}" src="${logo}">
+    <dialog id="desk" autofocus aria-label="中远海运大件运输综合验算系统">
+      <header><img class="brand" alt="${company}" src="${logo}"><strong class="suiteName">中远海运大件运输综合验算系统</strong>
         <nav>${desktop?'<button id="chat" data-page="chat">'+icon("chat")+'AI工作</button>':""}
         <button data-page="home">${icon("grid")}验算工作台</button></nav>
         <button id="pending" hidden>待核对</button>${button("help","book","使用说明")}${desktop?"":button("exit","back",action,true)}
@@ -78,7 +147,7 @@ function mount(host, mode = "plugin") {
         <button id="retryChat" class="primary" hidden>重新连接</button>
       </section>
       <main id="home" class="choosing">
-        <div class="systems">${moduleNames.map((name,i)=>`<button class="task" aria-pressed="false"><svg viewBox="0 0 64 60" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${diagrams[i]}</svg>${name}</button>`).join("")}${extraModules.map((m,i)=>`<button class="task extra-task" data-extra="${i}" aria-pressed="false"><svg viewBox="0 0 64 60" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${m.diagram}</svg>${m.name}</button>`).join("")}
+        <div class="systems" role="group" aria-label="专业模块">${moduleNames.map((name,i)=>`<button class="task" aria-pressed="false"><svg viewBox="0 0 64 60" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${diagrams[i]}</svg>${name}</button>`).join("")}${extraModules.map((m,i)=>`<button class="task extra-task" data-extra="${i}" aria-pressed="false"><svg viewBox="0 0 64 60" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${m.diagram}</svg>${m.name}</button>`).join("")}
           <label class="project" hidden><span id="sample" hidden></span><input id="job0" placeholder="未命名工程" maxlength="48" aria-label="工程名称">${icon("pen")}</label>
         </div>
         <section id="choose">请选择上方的验算模块</section>
@@ -105,11 +174,17 @@ function mount(host, mode = "plugin") {
           <section id="report"><div class="bar"><h2 id="rightTitle"></h2></div><select id="chapters" aria-label="跳转到章节" hidden></select><div id="process"></div><div id="outputTools" hidden><button id="docx">导出 Word</button><button id="png">PNG</button><button id="dxf">DXF</button><button id="svg">SVG</button></div></section>
           <section id="evidence" hidden><div class="bar"><h2 id="recordTitle">04   原厂表候选格点</h2><button id="locate" disabled>定位采用格点</button></div><div><table class="dataTable"><thead></thead><tbody></tbody></table></div></section>
         </div>
+        <footer id="suiteStatus"><b>${icon("grid")}<span id="statusModule"></span></b>
+          <span id="statusName"></span><span id="statusSave"></span><span id="statusText" role="status"></span></footer>
       </main>
       <input type="file" hidden id="file" accept=".json,.stab_model,.model">
       <dialog id="popup" aria-labelledby="title"><div class="bar"><h2 id="title"></h2>${button("dismiss","close","关闭",true)}</div><div id="copy"></div><div class="actions"><button id="cancel">取消</button><button class="primary" id="ok"></button></div></dialog>
     </dialog>`;
   const desk=$("#desk"),popup=$("#popup"),form=$("form"),stage=$("#stage");
+  styleTools($(".ribbon"),[...fileTools,["nativeSave","saveas","另存模型"],["liftHome","back","返回吊装方式",true],
+    ["liftCase","export"],["liftReview","spark"],["liftDoc","book"],["doc","file","导入方案",true]]);
+  $("#doc").after($("#liftReview"),$("#liftDoc"));
+  statusBar();
   const post=message=>{if(desktop)window.chrome.webview.postMessage(message)};
   function message(title,body,action,accept="确定"){
     popup.classList.remove("sheetDialog");$("#ok").disabled=false;
@@ -122,7 +197,7 @@ function mount(host, mode = "plugin") {
     popup.showModal();
   }
   $("#cancel").onclick=$("#dismiss").onclick=()=>popup.close();
-  $("#help").onclick=()=>message("大件运输验算工作台","选择模块后加载对应参数。点击“开始验算”后显示图纸，修改参数需重新验算。新建从空白参数开始。打开支持本版 JSON、稳定性 .stab_model、弯道 .model 和吊装 case.json。吊装先选方式。填写示意随输入变化，验算后生成正式图纸。可打开双机 rail.transfer 文件，旧版查表工程走兼容页面。\n\n稳定性按左侧分组填写，图纸和计算过程位于结果页。弯道按道路与净空、车辆与货物、稳定性三页填写，点击检验后可查看扫掠图与回放。\n\n桌面版可在 AI工作 中输入“运输稳定性填好了，分析结果并建议如何改进”。对话调用工具时，相应工程和结果会交给所选模型。\n\n导入方案可读取 DOCX、XLSX 和文字版 PDF，选择交给 AI 后再在对话中要求提取、注明来源并填表。核对候选后点击应用并验算。请由专业人员复核。");
+  $("#help").onclick=()=>message("中远海运大件运输综合验算系统","选择模块后加载对应参数。工具栏操作仅作用于当前模块。道路勘测可管理项目和障碍并导出报告。绑扎验算可打开 .trans_model 模型，生成三视图和计算书。\n\n点击“开始验算”后显示图纸，修改参数需重新验算。新建从空白参数开始。打开支持本版 JSON、稳定性 .stab_model、弯道 .model 和吊装 case.json。吊装先选方式。填写示意随输入变化，验算后生成正式图纸。可打开双机 rail.transfer 文件，旧版查表工程走兼容页面。\n\n稳定性按左侧分组填写，图纸和计算过程位于结果页。弯道按道路与净空、车辆与货物、稳定性三页填写，点击检验后可查看扫掠图与回放。\n\n桌面版可在 AI工作 中输入“运输稳定性填好了，分析结果并建议如何改进”。对话调用工具时，相应工程和结果会交给所选模型。\n\n导入方案可读取 DOCX、XLSX 和文字版 PDF，选择交给 AI 后再在对话中要求提取、注明来源并填表。核对候选后点击应用并验算。请由专业人员复核。");
   function transform(){
     $("#drawing").style.transform=`translate(${pan[0]}px,${pan[1]}px) scale(${zoom})`;
     $("#percent").textContent=Math.round(zoom*100)+"%";
@@ -240,6 +315,8 @@ function mount(host, mode = "plugin") {
   }
   let version=3;
   function invalidate(s){
+    if(s.result&&!s.result.error)s.stale=true;
+    if(s===states[2])s.fileStatus="未保存";
     s.revision=++version;s.result=null;s.nativeCase=null;s.running=null;s.proposal=null;s.showResult=false;s.force=null;s.forceView=false;s.plate=null;s.original=false;
   }
   function changed(){invalidate(state());update()}
@@ -415,7 +492,9 @@ function mount(host, mode = "plugin") {
   function panelLayout(){
     const showRoad=!customActive&&panelEnabled(1)&&current===1&&page==="home";
     const y=showRoad?Math.round($("#road-panel").getBoundingClientRect().top*devicePixelRatio):0;
-    if(y!==roadHeight){roadHeight=y;if(desktop)post("road:"+y)}
+    const bottom=showRoad?Math.round($("#suiteStatus").getBoundingClientRect().height*devicePixelRatio):0;
+    const bounds=y+":"+bottom;
+    if(bounds!==roadHeight){roadHeight=bounds;if(desktop)post("road:"+bounds)}
   }
   if(desktop){const sizeObserver=new ResizeObserver(panelLayout);sizeObserver.observe($(".systems"));sizeObserver.observe($("header"));}
   function panelState(i,model,result,name){
@@ -428,11 +507,14 @@ function mount(host, mode = "plugin") {
       s.name=String(name||model.case_name||"");
       $("#pending").hidden=!states.some(x=>x?.proposal);
     }
+    if(s.result&&!result)s.stale=true;
     s.result=result;
+    if(i===1)s.name=name||"";
+    statusBar();
   }
-  function resetPanelData(i){const s=stateAt(i);delete s.doc;s.fromSample=false;s.sources={};invalidate(s);$("#pending").hidden=!states.some(x=>x?.proposal)}
+  function resetPanelData(i){const s=stateAt(i);s.stale=false;s.result=null;delete s.doc;s.fromSample=false;s.sources={};invalidate(s);$("#pending").hidden=!states.some(x=>x?.proposal)}
   function panelAction(i,key){
-    if(current!==i||!panelEnabled(i))return;
+    if(customActive||current!==i||!panelEnabled(i))return;
     if(key==="review")draft(false);
     if(key==="document"){
       if(state().doc)docView();else $("#doc").click();
@@ -447,8 +529,9 @@ function mount(host, mode = "plugin") {
     }else panelQueue.set(0,data);
   }
   host.roadUpdate=packet=>{
-    if(packet.error){$("#road-panel").textContent=packet.error;if(current===1)message("弯道通过性",packet.error);return}
+    if(packet.error){updateInfo(1,{status:"弯道面板加载失败"});$("#road-panel").textContent=packet.error;if(current===1)message("弯道通过性",packet.error);return}
     if(packet.action==="reset")resetPanelData(1);
+    updateInfo(1,{name:packet.name,file:packet.fileStatus||""});
     panelState(1,packet.model,packet.result,packet.name);
     panelAction(1,packet.action);
   };
@@ -464,6 +547,7 @@ function mount(host, mode = "plugin") {
         legacy:data=>{const state=blank(0);state.extra=data.extra||{};state.values=formValues(moduleAt(0),data.values);return prepareCalculation(moduleAt(0),0,state)},
         ready(controller){
           stableEditor=controller;
+          applyStableTools(doc);
           if(panelQueue.has(0)){const v=panelQueue.get(0);panelQueue.delete(0);sendPanel(0,v)}
         },
         changed:(model,result)=>panelState(0,model,result),
@@ -503,6 +587,8 @@ function mount(host, mode = "plugin") {
   }
 
   function syncLayout(){
+    statusBar();
+    if(customActive)return;
     const s=state(),v=s.values,home=$("#home"),stable=current===0,lift=current===2;
     const modern=isEditor(current,s),inMode=modern&&s.lifting?.mode&&s.lifting.mode!=="home";
     $("#stability-panel").hidden=!panelEnabled(current)||current!==0;
@@ -905,6 +991,10 @@ function mount(host, mode = "plugin") {
     if(box.dataset.mounted==="1")return;
     box.innerHTML="";
     mod.mount(box,{
+      toolbar:bar=>styleTools(bar,[...fileTools,["clear","reset","清空验算结果",true],["note","book","验算方法说明"],
+        ["export","export","导出报告",true],["more","more","更多"]]),
+      status:fields=>updateInfo(info.key,fields),
+      saveModel:saveModelFile,
       call:(action,payload)=>native(info.key,{action,...(payload||{})}),
       save:(name,content)=>post("save:"+name+"\n"+content)
     });
@@ -922,7 +1012,7 @@ function mount(host, mode = "plugin") {
   function openExtra(j){
     if(customActive&&extraCurrent===j)return;
     stop();expand(false);
-    customActive=true;extraCurrent=j;
+    customActive=true;extraCurrent=j;statusBar();
     all(".task:not(.extra-task)").forEach(b=>b.setAttribute("aria-pressed","false"));
     extraButtons.forEach((b,i)=>b.setAttribute("aria-pressed",i===j?"true":"false"));
     $("#choose").hidden=true;$(".ribbon").hidden=true;$(".layout").hidden=true;$("#selector").hidden=true;
@@ -980,13 +1070,13 @@ function mount(host, mode = "plugin") {
       }catch(e){result={error:e.message}}
       return result;
     };
-    s.running=run();
+    s.running=run();statusBar();
     if(current===i){stop();fit();update()}
     const result=await s.running;
     if(states[i]!==s||s.revision!==revision)return {error:"参数已修改，之前的计算已作废，请重新验算。"};
     s.running=null;
     s.plate=result.error?null:result.plate;s.original=!!s.plate;delete result.plate;
-    s.result=result;s.showResult=!result.error;
+    s.result=result;s.showResult=!result.error;statusBar();
     if(current===i)update();
     return result;
   }
@@ -1015,8 +1105,22 @@ function mount(host, mode = "plugin") {
   }
   const blank=i=>createState(i);
   $("#new").onclick=()=>message("新建"+mod().name+"工程？","将清空当前工程的输入及关联资料，请先保存需要保留的参数。",()=>{replace(current,blank(current));if(current!==2)$("#job0").select()},"新建");
+  function saveModelFile(filename,data){
+    return new Promise(resolve=>{
+      const id=++requestID;
+      requests.set(id,answer=>resolve(answer.name||""));
+      post("stable-save:"+id+":"+filename+"\n"+data);
+    });
+  }
   function download(data,type,suffix){
     const filename=(state().name.trim()||"未命名工程").replace(/[\\/:*?"<>|\x00-\x1f]/g,"_")+"-"+mod().name+suffix;
+    if(desktop&&window.coscoDesktopPanels&&suffix===".json"&&current===2){
+      const target=state(),revision=target.revision;
+      saveModelFile(filename,data).then(name=>{
+        if(name&&target.revision===revision){target.fileStatus="已保存";statusBar()}
+      });
+      return;
+    }
     if(desktop){post("save:"+filename+"\n"+data);return}
     const a=document.createElement("a");
     a.href=URL.createObjectURL(new Blob([data],{type}));

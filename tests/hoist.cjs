@@ -51,7 +51,7 @@ function native(kind,payload){
  for(const [label,n] of [["吊钩组质量","0.616"],["吊具及索具质量","0.3"],["索具动载系数","1.1"],["负荷率上限","0.9"]])await get(".inspector label").filter({hasText:label}).locator("input").fill(n);
  await shot("crane");await click(".inspector button.primary");await get(".sheet-open svg").first().waitFor();await shot("result");
  const check=await review("calculate");assert.equal(check.fields.payload[2],"6");assert(check.result.cap);
- await get(".stage button").filter({hasText:"计算书预览"}).click();await get("iframe").waitFor();await get("dialog[open] button:visible").filter({hasText:/^关闭$/}).last().click();
+ await get(".stage button").filter({hasText:"计算书预览"}).click();await get('iframe[title="设计计算书正文"]').waitFor();await get("dialog[open] button:visible").filter({hasText:/^关闭$/}).last().click();
  await get(".stage button").filter({hasText:"CAD 核图"}).click();await get(".cadview img").waitFor({timeout:18000});await click("#save");const saved=await p.evaluate(()=>window.saved);
  await click("#liftCase");const caseData=await p.evaluate(()=>window.saved);
  for(const buffer of [saved,caseData]){

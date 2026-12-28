@@ -5,7 +5,7 @@ from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
 
 root = Path(sys.argv[1]).resolve(strict=True)
-assert root.name == "中远海运验算工作台"
+assert root.name == "中远海运大件运输综合验算系统"
 dest = root.with_name(root.name + "-Win64.zip")
 files = sorted(p for p in root.rglob("*") if p.is_file())
 allowed = {"engines", "src", "runtime", "assets", "licenses", "使用说明.txt",

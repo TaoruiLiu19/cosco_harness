@@ -131,7 +131,7 @@ def export_file(request):
         normal=doc.styles["Normal"]
         normal.font.name="Microsoft YaHei"
         normal.element.rPr.rFonts.set(qn("w:eastAsia"),"微软雅黑")
-        title=doc.add_paragraph().add_run("中远海运   /   大件运输验算工作台")
+        title=doc.add_paragraph().add_run("中远海运大件运输综合验算系统")
         title.font.color.rgb=RGBColor(0,95,174)
         doc.add_heading(request["name"],0)
         doc.add_paragraph(result["engine"]+"    ·    "+result["state"]+"    ·    复核稿")

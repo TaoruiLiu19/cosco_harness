@@ -2,7 +2,7 @@
   "name": "dsh-cosco-workbench",
   "version": "0.1.0",
   "private": true,
-  "description": "中远海运 · 大件运输投标工作台（界面预览）",
+  "description": "中远海运大件运输综合验算系统（界面预览）",
   "type": "module",
   "main": "./index.js",
   "exports": {

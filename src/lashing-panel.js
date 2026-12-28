@@ -222,6 +222,23 @@ window.coscoLashing = (() => {
     const calcBtn = $(".ls-calc");
     const exportBtn = $(".ls-export");
     const fileInput = $('input[type=file]');
+    api.toolbar($(".ls-ribbon"));
+    let modified=false, revision=0, stale=false, loadedName="";
+    function reportStatus(){
+      api.status({name:loadedName,file:modified?"未保存":loadedName?"已保存":"",
+        status:stale?"参数已修改，请重新验算":state.busy?"正在验算…":state.result?badge.textContent:"未验算",
+        done:!!state.result&&state.result.safe});
+    }
+    function changed(){
+      revision++;
+      modified=true;
+      if(state.result||state.busy){resetResult();stale=true}
+      reportStatus();
+    }
+    wrap.addEventListener("input",e=>{
+      if(e.target.matches("input[data-key],.ls-lash-table input"))changed();
+    });
+    wrap.addEventListener("change",e=>{if(e.target.matches("select[data-key]"))changed()});
 
     function selectControl(key) { return wrap.querySelector(`select[data-key="${key}"]`); }
     function inputControl(key) { return wrap.querySelector(`input[data-key="${key}"]`); }
@@ -314,6 +331,7 @@ window.coscoLashing = (() => {
 
     // ---- state helpers ----
     function resetResult() {
+      stale=false;
       state.result = null; state.calcText = ""; state.plate = ""; state.modelAtCalc = null;
       viewerImg.hidden = true; viewerImg.removeAttribute("src");
       $(".ls-viewer-empty").hidden = false;
@@ -400,16 +418,19 @@ window.coscoLashing = (() => {
       if (state.busy) return;
       const { model, err, warn } = collectForCalc();
       if (err) return alertBox(warn ? "提示" : "输入错误", err);
-      state.busy = true; calcBtn.disabled = true; calcBtn.textContent = "正在生成三视图并验算…";
+      const started=revision;
+      state.busy = true; reportStatus(); calcBtn.disabled = true; calcBtn.textContent = "正在生成三视图并验算…";
       try {
         const res = await api.call("calculate", { model });
         if (res.error) throw Error(res.error);
+        if(started!==revision)return;
+        stale=false;
         state.modelAtCalc = model;
         showResult(res);
       } catch (e) {
         alertBox("运行异常", String(e.message || e));
       } finally {
-        state.busy = false; calcBtn.disabled = false; calcBtn.textContent = "生成三视图并验算";
+        state.busy = false; reportStatus(); calcBtn.disabled = false; calcBtn.textContent = "生成三视图并验算";
       }
     }
     calcBtn.onclick = runCalc;
@@ -436,10 +457,11 @@ window.coscoLashing = (() => {
       finally { exportBtn.disabled = false; exportBtn.textContent = label; }
     }
 
-    function saveModelAs() {
+    async function saveModelAs() {
       const data = packModelData();
-      api.save("大件模型.trans_model", JSON.stringify(data, null, 2));
-      toast("模型文件已生成，请在保存对话框中选择保存位置。");
+      const saved=revision;
+      const file=await api.saveModel("大件模型.trans_model", JSON.stringify(data, null, 2));
+      if(file&&saved===revision){loadedName=file;modified=false;reportStatus();toast("模型已保存")}
     }
     fileInput.addEventListener("change", async () => {
       const file = fileInput.files[0]; fileInput.value = "";
@@ -449,6 +471,7 @@ window.coscoLashing = (() => {
         if (!d || typeof d !== "object" || Array.isArray(d)) throw Error("文件内容不是有效的模型对象。");
         unpackModelData(d);
         state.fileName = file.name.replace(/\.(trans_model|json)$/i, "") || "大件模型";
+        revision++;loadedName=file.name;modified=false;reportStatus();
         toast("模型加载完成：" + file.name);
       } catch (e) { alertBox("读取失败", "文件损坏或格式错误：" + (e.message || e)); }
     });
@@ -459,14 +482,14 @@ window.coscoLashing = (() => {
         case "new":
           confirmBox("提示", "将新建空白计算模型，请先保存当前需要保留的参数。", () => {
             state.values = defaults(); state.rows = []; state.sel = -1; state.fileName = "大件模型";
-            syncControls(); renderRows(); resetResult(); toast("已新建空白计算模型");
+            syncControls(); renderRows(); resetResult(); revision++;loadedName="";modified=false;reportStatus(); toast("已新建空白计算模型");
           }, "新建");
           break;
         case "open": fileInput.click(); break;
         case "save": saveModelAs(); break;
         case "saveas": saveModelAs(); break;
         case "clear":
-          resetResult(); toast("已清空验算结果");
+          resetResult(); revision++;reportStatus(); toast("已清空验算结果");
           break;
         case "note":
           alertBox("验算方法说明", opts.acceptance || "执行 T/APD 0010—2024《公路大件运输加固计算方法》。");
@@ -478,17 +501,17 @@ window.coscoLashing = (() => {
       if (btn.dataset.act === "addRow") {
         state.rows.push(["0.0", "0.0", "0.0", "0.0", "0.0", "0.0"]);
         state.sel = state.rows.length - 1;
-        renderRows();
+        renderRows();changed();
         const sc = $(".ls-table-scroll"); sc.scrollTop = sc.scrollHeight;
       } else if (btn.dataset.act === "delRow") {
         if (state.sel < 0 || !state.rows[state.sel]) return alertBox("提示", "请先在表格中选择要删除的行。");
-        state.rows.splice(state.sel, 1); state.sel = -1; renderRows();
+        state.rows.splice(state.sel, 1); state.sel = -1; renderRows();changed();
       }
     });
     $('[data-act="savePng"]').onclick = savePng;
     exportBtn.onclick = exportWord;
 
-    syncControls(); renderRows(); resetResult();
+    syncControls(); renderRows(); resetResult();reportStatus();
   }
 
   return { mount };

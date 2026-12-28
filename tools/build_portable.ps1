@@ -2,7 +2,7 @@
 param([switch]$Verify, [switch]$Zip)
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot
-$name='中远海运验算工作台'
+$name='中远海运大件运输综合验算系统'
 $out=Join-Path $root "交付\$name"
 function Copy-Tree([string]$From,[string]$To,[string[]]$Excluded=@()) {
     $opts=@('/E','/XJ','/R:1','/W:1','/MT:12','/NFL','/NDL','/NJH','/NJS','/NP','/XF','*.pyc','direct_url.json','/XD','__pycache__')+$Excluded

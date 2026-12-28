@@ -3,7 +3,7 @@ $ErrorActionPreference='Stop'
 Push-Location $PSScriptRoot
 try {
     $compiler = Join-Path $env:SystemRoot 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
-    $entry = '中远海运验算工作台.exe'
+    $entry = '中远海运大件运输综合验算系统.exe'
     $flags = @('/target:winexe','/define:PORTABLE')
     $sources = @('src\Desktop.cs','src\Panels.cs','src\Engineering.cs','src\DshChat.cs')
     if ($SmokeSource) {

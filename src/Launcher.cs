@@ -4,12 +4,12 @@ using System.Diagnostics;
 using System.Reflection;
 using System.Windows.Forms;
 
-[assembly:AssemblyTitle("中远海运 · 大件运输投标工作台（预览）")]
+[assembly:AssemblyTitle("中远海运大件运输综合验算系统（预览）")]
 [assembly:AssemblyVersion("0.1.0.0")]
 internal static class Launcher
 {
     const string AppName = "DeepSeek Harness.exe";
-    const string Title = "大件运输投标工作台";
+    const string Title = "中远海运大件运输综合验算系统";
     static bool Valid(string exe)
     {
         if (String.IsNullOrWhiteSpace(exe) || !File.Exists(exe) ||
