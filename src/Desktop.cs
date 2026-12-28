@@ -204,6 +204,8 @@ sealed partial class Workbench : Form
                 BeginInvoke((Action)(()=>{
                     if(PanelCommand(command))return;
                     if(command=="load-hoist")LoadHoist(core);
+                    else if(command=="load-survey")LoadModule(core,"survey");
+                    else if(command=="load-lashing")LoadModule(core,"lashing");
                     else if(command.StartsWith("save:",StringComparison.Ordinal))SavePreview(command.Substring(5));
                     else if(command.StartsWith("engine:"))Engineering(command);
                     else if(command.StartsWith("agent:"))ReplyToAgent(command.Substring(6));
@@ -222,6 +224,13 @@ sealed partial class Workbench : Form
             await core.ExecuteScriptAsync("document.getElementById(\"app\").hoistReady()");
         }catch(Exception ex){if(!IsDisposed)Desktop.Error(ex);}
     }
+    async void LoadModule(CoreWebView2 core,string name){
+        try{
+            var script=File.ReadAllText(Path.Combine(Desktop.Project,"src",name+"-panel.js"));
+            await core.ExecuteScriptAsync(script);
+            await core.ExecuteScriptAsync("document.getElementById(\"app\").extraReady(\""+name+"\")");
+        }catch(Exception ex){if(!IsDisposed)Desktop.Error(ex);}
+    }
     string SavePreview(string message)
     {
         int split=message.IndexOf('\n');
@@ -230,8 +239,8 @@ sealed partial class Workbench : Form
         if(name.IndexOfAny(Path.GetInvalidFileNameChars())>=0)return null;
         string data=message.Substring(split+1);
         string ext=Path.GetExtension(name).ToLowerInvariant();
-        bool binary=ext==".dxf"||ext==".png"||ext==".docx"||ext==".html"||ext==".zip"||ext==".csv";
-        if(!binary && ext!=".json" && ext!=".svg" && ext!=".model" && ext!=".stab_model")return null;
+        bool binary=ext==".dxf"||ext==".png"||ext==".docx"||ext==".html"||ext==".zip"||ext==".csv"||ext==".db"||ext==".pdf";
+        if(!binary && ext!=".json" && ext!=".svg" && ext!=".model" && ext!=".stab_model" && ext!=".trans_model")return null;
 #if VERIFY
         if(binary)File.WriteAllBytes(Path.Combine(Desktop.Root,"sample"+ext),Convert.FromBase64String(data));
         else File.WriteAllText(Path.Combine(Desktop.Root,"sample"+ext),data);

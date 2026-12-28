@@ -34,7 +34,7 @@ sealed partial class Workbench
                r.querySelector('.brand').getBoundingClientRect().left>36 ||
                r.querySelector('#theme') || innerWidth-r.querySelector('#help').getBoundingClientRect().right>36 ||
                r.textContent.includes('返回对话') || r.querySelector('input[type=password]'))return false;
-            return r.querySelectorAll('.task').length===3 && r.querySelector('.layout').hidden &&
+            return r.querySelectorAll('.task').length===5 && r.querySelector('.layout').hidden &&
                 !r.querySelector('fieldset,#drawing > *') && !r.querySelector('.task[aria-pressed=true]')
         })()");
         if(check!="true")throw new Exception("Entry point did not render.");

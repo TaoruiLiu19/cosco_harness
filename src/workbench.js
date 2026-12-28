@@ -25,6 +25,15 @@ function mount(host, mode = "plugin") {
     '<path d="M5 39h54v5H5zM10 39V27h12l7 12m-14-12v7h11M32 39V28h12v11M32 28 10 8l4-5 30 25M18 8l-3 4M10 8v10m4-11v11m-5 0h6l-2 4h-2zM12 22v3q4 0 3 3M4 54h56M51 39v-8h5v8"/><circle cx="15" cy="49" r="5"/><circle cx="38" cy="49" r="5"/><circle cx="51" cy="49" r="5"/><path class="signal" d="M31 22h9l-5-6m5 6v-8"/>'
   ];
 
+  // Lazily loaded extra modules. Scripts live in src/<key>-panel.js and are
+  // pulled in only when the matching task is clicked for the first time.
+  const extraModules=[
+    {key:"survey",name:"道路勘测",load:"load-survey",global:"coscoSurvey",box:"#extra-survey",
+     diagram:'<path d="M32 6a12 12 0 0 1 12 12c0 9-12 21-12 21S20 27 20 18A12 12 0 0 1 32 6z"/><circle cx="32" cy="18" r="4"/><path d="M4 52h56M8 52c9-11 17-11 26 0M34 52c9-11 17-11 24 0M40 34l8 8m0-8-8 8"/>'},
+    {key:"lashing",name:"绑扎验算",load:"load-lashing",global:"coscoLashing",box:"#extra-lashing",
+     diagram:'<path d="M5 42h54v5H5zM10 42V31h11l6-6h16l7 6h5v11"/><path d="M23 14h18v17H23zM23 20h18M31 14v17M23 31 41 14M41 31 23 14M6 54h52"/><circle cx="17" cy="48" r="4"/><circle cx="47" cy="48" r="4"/>'}
+  ];
+
   Object.assign(symbols,{
     open:"M3 18V5h7l2 3h9v3M2 20l3-9h17l-3 9z",
     save:"M4 3h13l4 4v14H3V3zM8 3v6h8V3M7 21v-8h10v8",
@@ -54,6 +63,7 @@ function mount(host, mode = "plugin") {
   const all=s=>[...root.querySelectorAll(s)];
   const button=(id,key,label,small=false)=>`<button id="${id}" title="${label}" aria-label="${label}">${icon(key)}${small?"":label}</button>`;
   let current=-1,page="home",zoom=1,pan=[0,0],playId,drag;
+  let customActive=false,extraCurrent=-2;
   const state=()=>states[current], mod=()=>modules[current];
   root.innerHTML=`<style>${style}</style>
     <button id="entry">${icon("grid")}公司验算工作台</button>
@@ -68,14 +78,14 @@ function mount(host, mode = "plugin") {
         <button id="retryChat" class="primary" hidden>重新连接</button>
       </section>
       <main id="home" class="choosing">
-        <div class="systems">${moduleNames.map((name,i)=>`<button class="task" aria-pressed="false"><svg viewBox="0 0 64 60" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${diagrams[i]}</svg>${name}</button>`).join("")}
+        <div class="systems">${moduleNames.map((name,i)=>`<button class="task" aria-pressed="false"><svg viewBox="0 0 64 60" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${diagrams[i]}</svg>${name}</button>`).join("")}${extraModules.map((m,i)=>`<button class="task extra-task" data-extra="${i}" aria-pressed="false"><svg viewBox="0 0 64 60" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${m.diagram}</svg>${m.name}</button>`).join("")}
           <label class="project" hidden><span id="sample" hidden></span><input id="job0" placeholder="未命名工程" maxlength="48" aria-label="工程名称">${icon("pen")}</label>
         </div>
         <section id="choose">请选择上方的验算模块</section>
         <div class="ribbon" hidden><div>${button("new","add","新建")}${button("open","open","打开")}${button("save","save","保存工程")}${button("nativeSave","export","另存模型")}<button id="liftHome" hidden>返回吊装方式</button><button id="liftCase" hidden>另存工况</button><button id="liftReview" hidden>AI 复核</button><button id="liftDoc" hidden>已导入资料</button><button id="changeLift"></button><button id="doc" ${desktop?"":"hidden"}>${icon("file")}导入方案</button></div>
           <div id="steps"><button id="showInput">参数输入</button><button id="showResult">计算结果</button><button id="inputReview" hidden>AI 复核</button></div><div id="groups"></div><div id="drawingTools" hidden>${button("dims","dim","尺寸标注")}${button("export","export","导出图示")}</div>
         </div>
-        <iframe hidden title="运输稳定性校核" id="stability-panel"></iframe><div id="road-panel" hidden>正在加载弯道检验表单…</div><div id="hoist" hidden></div><section id="selector" hidden><h2>请选择吊装方式</h2><div><button id="single">${icon("hook")}单机吊装</button><button id="dual">${icon("hook")}${icon("hook")}双机抬吊</button></div></section>
+        <iframe hidden title="运输稳定性校核" id="stability-panel"></iframe><div id="road-panel" hidden>正在加载弯道检验表单…</div><div id="hoist" hidden></div><div id="extra-root" hidden><div id="extra-survey" class="extra-module" hidden></div><div id="extra-lashing" class="extra-module" hidden></div></div><section id="selector" hidden><h2>请选择吊装方式</h2><div><button id="single">${icon("hook")}单机吊装</button><button id="dual">${icon("hook")}${icon("hook")}双机抬吊</button></div></section>
         <div class="layout" hidden>
           <div id="sectionNav" hidden></div>
           <aside><div class="bar"><h2>${icon("sliders")}<span id="formTitle"></span></h2></div>
@@ -403,7 +413,7 @@ function mount(host, mode = "plugin") {
   let roadHeight=-1,stableEditor,loadingStable=false;
   const panelQueue=new Map();
   function panelLayout(){
-    const showRoad=panelEnabled(1)&&current===1&&page==="home";
+    const showRoad=!customActive&&panelEnabled(1)&&current===1&&page==="home";
     const y=showRoad?Math.round($("#road-panel").getBoundingClientRect().top*devicePixelRatio):0;
     if(y!==roadHeight){roadHeight=y;if(desktop)post("road:"+y)}
   }
@@ -617,7 +627,7 @@ function mount(host, mode = "plugin") {
     const s=state(),m=mod();
     s.processMounted=false;syncLayout();
     $("#search").value="";$("#search").placeholder="搜索参数或字段编号";
-    all(".task").forEach((b,i)=>b.setAttribute("aria-pressed",current===i));
+    all(".task:not(.extra-task)").forEach((b,i)=>b.setAttribute("aria-pressed",current===i));
     $("#job0").value=s.name;
     form.replaceChildren();
     $("#sectionNav").replaceChildren();$("#groups").replaceChildren();
@@ -887,11 +897,61 @@ function mount(host, mode = "plugin") {
     finally{btn.disabled=false}
   }
   for(const fmt of ["png","dxf","docx","svg"])$("#"+fmt).onclick=e=>saveReport(fmt,e.currentTarget);
-  all(".task").forEach((b,i)=>b.onclick=()=>{
-    if(i===current)return;
+  // Lazily loaded extra modules reuse the same shell and task bar.
+  const extraRoot=$("#extra-root"),extraButtons=all(".extra-task");
+  function mountExtra(info){
+    const box=$(info.box),mod=window[info.global];
+    if(!mod||typeof mod.mount!=="function")throw Error("模块脚本缺失。");
+    if(box.dataset.mounted==="1")return;
+    box.innerHTML="";
+    mod.mount(box,{
+      call:(action,payload)=>native(info.key,{action,...(payload||{})}),
+      save:(name,content)=>post("save:"+name+"\n"+content)
+    });
+    box.dataset.mounted="1";
+  }
+  host.extraReady=kind=>{
+    const info=extraModules.find(m=>m.key===kind);
+    if(!info)return;
+    const box=$(info.box);
+    try{
+      mountExtra(info);
+      if(customActive&&extraModules[extraCurrent]?.key===kind)box.hidden=false;
+    }catch(e){box.innerHTML='<div class="extra-loading">'+String(e.message||e)+'</div>';}
+  };
+  function openExtra(j){
+    if(customActive&&extraCurrent===j)return;
+    stop();expand(false);
+    customActive=true;extraCurrent=j;
+    all(".task:not(.extra-task)").forEach(b=>b.setAttribute("aria-pressed","false"));
+    extraButtons.forEach((b,i)=>b.setAttribute("aria-pressed",i===j?"true":"false"));
+    $("#choose").hidden=true;$(".ribbon").hidden=true;$(".layout").hidden=true;$("#selector").hidden=true;
+    $("#hoist").hidden=true;$("#road-panel").hidden=true;$("#stability-panel").hidden=true;$(".project").hidden=true;
+    extraRoot.hidden=false;
+    extraModules.forEach(m=>{$(m.box).hidden=true});
+    const m=extraModules[j],box=$(m.box);
+    box.hidden=false;
+    if(box.dataset.mounted!=="1"){
+      if(!window[m.global]){
+        box.innerHTML='<div class="extra-loading"><div class="loadingLine"></div><p>正在加载'+m.name+'…</p></div>';
+        if(desktop)post(m.load);else box.innerHTML='<div class="extra-loading">请使用桌面版打开本模块。</div>';
+      }else{
+        try{mountExtra(m)}catch(e){box.innerHTML='<div class="extra-loading">'+String(e.message||e)+'</div>';}
+      }
+    }
+    panelLayout();
+  }
+  all(".task:not(.extra-task)").forEach((b,i)=>b.onclick=()=>{
+    const fromExtra=customActive;
+    if(fromExtra){
+      customActive=false;extraRoot.hidden=true;extraCurrent=-2;
+      extraButtons.forEach(x=>x.setAttribute("aria-pressed","false"));
+    }
+    if(i===current&&!fromExtra)return;
     if(current>=0)state().scroll=form.scrollTop;
     stateAt(i);current=i;render();
   });
+  extraButtons.forEach((b,j)=>b.onclick=()=>openExtra(j));
   form.onsubmit=e=>e.preventDefault();
 
   const requests=new Map();

@@ -22,7 +22,7 @@ try {
     Copy-Tree "$root\src\chat" "$out\src\chat"
     Copy-Tree "$root\src\hoist-ui" "$out\src\hoist-ui"
     Copy-Tree "$root\src\stable-ui" "$out\src\stable-ui"
-    foreach($file in 'Panels.cs','stability-panel.js','stability_service.py','bend_panel.py','hoist-panel.js','hoist.py','app.manifest','Desktop.cs','DshChat.cs','Engineering.cs','engineering.py','forms.js','schema.js','cad-blocks.js','drawings.js','workbench.js','style.css'){
+    foreach($file in 'Panels.cs','stability-panel.js','stability_service.py','bend_panel.py','hoist-panel.js','hoist.py','app.manifest','Desktop.cs','DshChat.cs','Engineering.cs','engineering.py','forms.js','schema.js','cad-blocks.js','drawings.js','workbench.js','style.css','lashing-panel.js','survey-panel.js','lashing_bridge.py','survey_bridge.py'){
         Copy-Item -LiteralPath "src\$file" -Destination "$out\src"
     }
     Copy-Item -LiteralPath 'assets\cosco.ico','assets\cosco.jpg' -Destination "$out\assets"
